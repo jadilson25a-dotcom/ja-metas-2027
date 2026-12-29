@@ -2,7 +2,9 @@
 
 App Android de gestão de metas para 2027. Em português, grátis e funciona sem internet.
 
-**Baixar:** abra [Releases](../../releases/latest) e toque em `JA-Metas-2027.apk` (Android 8 ou mais novo).
+## [Baixar o APK](https://github.com/jadilson25a-dotcom/ja-metas-2027/raw/main/JA-Metas-2027.apk)
+
+Versão 2.6, para Android 8 ou mais novo. Depois de baixar, abra o arquivo no celular. Se o Android pedir, autorize instalar apps desta fonte.
 
 ## O que tem
 - Metas com marcos ou com valor numérico, prazo, prioridade e diário de bordo

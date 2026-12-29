@@ -6,3 +6,4 @@ senha.txt
 *.apk
 android/assets
 android/obra
+!/JA-Metas-2027.apk
