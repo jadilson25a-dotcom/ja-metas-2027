@@ -1,0 +1,23 @@
+@import "tailwindcss" source("./");
+@custom-variant dark (&:where([data-tema=escuro] *));
+@theme inline {
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised); --color-line: var(--line);
+  --color-ink: var(--ink); --color-muted: var(--muted); --color-accent: var(--accent); --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger); --color-warn: var(--warn);
+}
+/* Tema escuro é o padrão */
+:root { color-scheme: dark; --bg:#0d1017; --surface:#161a23; --raised:#232a37; --line:#2a3140; --ink:#e9ecf3; --muted:#9aa3b5; --accent:#8b98ff; --on-accent:#0d1017; --danger:#ff8d85; --warn:#f0b64a;
+  --indigo:#8b98ff; --azul:#62b0f5; --esmeralda:#3fcf9b; --verde:#7fcb6b; --ambar:#f0b64a; --laranja:#f59662; --rosa:#f08ab4; --cinza:#a3acbd; }
+:root[data-tema=claro] { color-scheme: light; --bg:#f3f5f9; --surface:#fff; --raised:#e6eaf1; --line:#d5dbe6; --ink:#141923; --muted:#576074; --accent:#4350cf; --on-accent:#fff; --danger:#b3261e; --warn:#875500;
+  --indigo:#4350cf; --azul:#1767ad; --esmeralda:#0a7552; --verde:#38752a; --ambar:#875500; --laranja:#ab4712; --rosa:#ad2f68; --cinza:#576074; }
+.cat-indigo{--c:var(--indigo)} .cat-azul{--c:var(--azul)} .cat-esmeralda{--c:var(--esmeralda)} .cat-verde{--c:var(--verde)}
+.cat-ambar{--c:var(--ambar)} .cat-laranja{--c:var(--laranja)} .cat-rosa{--c:var(--rosa)} .cat-cinza{--c:var(--cinza)}
+html, body, #app { height: 100%; overflow: hidden; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+button, select { cursor: pointer; } button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.barra { transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.entra { animation: entra .22s ease-out; } @keyframes entra { from { opacity: 0; transform: translateY(12px); } }
+.pulo { animation: pulo .5s ease-out; } @keyframes pulo { from { transform: scale(0) rotate(-40deg); } 60% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
