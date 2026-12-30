@@ -1,8 +1,9 @@
 // Regras de negócio e modelo de dados. Nada aqui depende da tela.
+import { TOTAL_VERSOS, limparLeitura, totalLido } from "./biblia.js";
 export const ANO = 2027;
 export const VERSAO = 2;
 export const AUTOR = "Jadilson Alves";
-export const VERSAO_APP = "2.6";
+export const VERSAO_APP = "2.7";
 export const PRIORIDADES = { alta: "Alta", media: "Média", baixa: "Baixa" };
 export const STATUS = { nova: "Não iniciada", andamento: "Em andamento", concluida: "Concluída", atrasada: "Atrasada" };
 export const TRIMESTRES = { 1: "Jan a mar", 2: "Abr a jun", 3: "Jul a set", 4: "Out a dez" };
@@ -91,6 +92,18 @@ export function textoHabito(m, hoje = hojeISO()) {
   if (!m.avanco) return "Nenhum registro ainda";
   const d = emDias(hoje) - emDias(m.avanco);
   return d <= 0 ? "Atualizada hoje" : `${d === 1 ? "1 dia" : `${d} dias`} sem atualizar`;
+}
+/** Guarda a leitura da Bíblia e lança a diferença no dia, para a sequência contar. */
+export function registrarLeitura(m, biblia, dia = hojeISO()) {
+  const atual = totalLido(biblia), qtd = (m.registros.find((x) => x.data === dia)?.qtd || 0) + atual - m.atual;
+  const outros = m.registros.filter((x) => x.data !== dia);
+  return { ...m, biblia, atual, registros: qtd > 0 ? [...outros, { data: dia, qtd }].sort((a, b) => (a.data < b.data ? -1 : 1)) : outros };
+}
+/** Dia do plano (0 a 364) de hoje, ou -1 fora do ano. */
+export const diaDoAno = (hoje = hojeISO()) => (hoje.startsWith(String(ANO)) ? emDias(hoje) - emDias(`${ANO}-01-01`) : -1);
+export function dataDoDia(d) {
+  const x = new Date((emDias(`${ANO}-01-01`) + d) * 864e5);
+  return `${["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][x.getUTCDay()]} ${doisDig(x.getUTCDate())}/${doisDig(x.getUTCMonth() + 1)}`;
 }
 export const feitoHoje = (m) => m.registros.find((x) => x.data === hojeISO())?.qtd || 0;
 
@@ -228,7 +241,8 @@ export function normalizar(bruto) {
   const metas = lista(bruto.metas).filter((m) => txt(m.titulo).trim()).map((m) => {
     const prazo = dataOk(m.prazo) && m.prazo.startsWith(String(ANO)) ? m.prazo : "";
     const t = Number(m.trimestre);
-    const numerica = m.tipo === "numerica" && positivo(m.alvo) > 0;
+    const biblia = m.biblia && typeof m.biblia === "object" ? limparLeitura(m.biblia) : null;
+    const numerica = !!biblia || (m.tipo === "numerica" && positivo(m.alvo) > 0);
     return {
       id: id(m.id), titulo: txt(m.titulo, 120).trim(), porque: txt(m.porque),
       categoria: categorias.some((c) => c.id === m.categoria) ? m.categoria : categorias[0].id,
@@ -241,6 +255,7 @@ export function normalizar(bruto) {
       habito: m.habito === true, frequencia: um(m.frequencia, FREQUENCIAS, "diaria"), avanco: dataOk(m.avanco) ? m.avanco : "",
       registros: lista(m.registros).filter((x) => dataOk(x.data)).map((x) => ({ data: x.data, qtd: positivo(x.qtd) || 1 })).sort((a, b) => (a.data < b.data ? -1 : 1)),
       exemplo: m.exemplo === true, criada: Number(m.criada) || Date.now(),
+      ...(biblia ? { biblia, atual: totalLido(biblia), alvo: TOTAL_VERSOS, unidade: "versículos", habito: true, frequencia: "diaria" } : {}),
     };
   });
   const revisoes = lista(bruto.revisoes).map((r) => ({
@@ -249,7 +264,7 @@ export function normalizar(bruto) {
     data: dataOk(r.data) ? r.data : hojeISO(), geral: Math.min(100, Math.trunc(positivo(r.geral))),
     funcionou: txt(r.funcionou), travou: txt(r.travou), ajuste: txt(r.ajuste),
   }));
-  return { versao: VERSAO, salvoEm: Number(bruto.salvoEm) || 0, tema: bruto.tema === "claro" ? "claro" : "escuro", nome: txt(bruto.nome, 40).trim(), categorias, metas, revisoes };
+  return { versao: VERSAO, salvoEm: Number(bruto.salvoEm) || 0, tema: bruto.tema === "claro" ? "claro" : "escuro", nome: txt(bruto.nome, 40).trim(), semBiblia: bruto.semBiblia === true, categorias, metas, revisoes };
 }
 
 /** Junta um backup ao que já existe. Mesmo id = vale o do backup. */
@@ -267,6 +282,11 @@ export const metaVazia = () => ({
   id: "", titulo: "", porque: "", categoria: "", prioridade: "media", trimestre: 0, prazo: "", tipo: "checklist",
   marcos: [], feita: false, atual: 0, alvo: 0, unidade: "", notas: [], habito: false, frequencia: "diaria", avanco: "", registros: [], exemplo: false, criada: 0,
 });
+/** Meta pronta: Bíblia inteira no ano, com a leitura de cada dia. */
+export const metaBiblia = (categoria) => ({
+  ...metaVazia(), id: novoId(), criada: Date.now(), categoria, titulo: `Ler a Bíblia inteira em ${ANO}`, porque: "Do Gênesis ao Apocalipse, um pouco todo dia.",
+  prioridade: "alta", trimestre: 4, prazo: `${ANO}-12-31`, tipo: "numerica", alvo: TOTAL_VERSOS, unidade: "versículos", habito: true, biblia: {},
+});
 export function estadoInicial() {
   const hoje = hojeISO(), base = Date.now();
   let n = 0;
@@ -274,7 +294,7 @@ export function estadoInicial() {
   const marcos = (...l) => l.map(([texto, feito]) => ({ id: novoId(), texto, feito: !!feito }));
   const nota = (texto) => [{ id: novoId(), data: hoje, texto }];
   return {
-    versao: VERSAO, salvoEm: 0, tema: "escuro", nome: "", categorias: CATEGORIAS.map((c) => ({ ...c })), revisoes: [],
+    versao: VERSAO, salvoEm: 0, tema: "escuro", nome: "", semBiblia: false, categorias: CATEGORIAS.map((c) => ({ ...c })), revisoes: [],
     metas: [
       // Exemplos: somem com o botão "Limpar exemplos"
       m({ exemplo: true, titulo: "Publicar 3 projetos no portfólio", categoria: "carreira", prioridade: "alta", trimestre: 1, prazo: `${ANO}-03-31`,

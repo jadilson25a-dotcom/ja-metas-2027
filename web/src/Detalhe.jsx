@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { Check, Copy, Pencil, Trash2, Plus, RotateCcw, Flame } from "lucide-react";
 import { feitoHoje, registrarAvanco, textoHabito, PRIORIDADES, STATUS, comUnidade, dataBR, hojeISO, lerNumero, novoId, progresso, soma, status } from "./dados.js";
+import { LeituraBiblia } from "./LeituraBiblia.jsx";
 import { Barra, Botao, BotaoIcone, Campo, Categoria, Janela, campo, cx } from "./ui.jsx";
 
 export function Marco({ x, aoMarcar, pequeno }) {
@@ -48,12 +49,12 @@ export function Detalhe({ meta: m, cat, mudar, aoEditar, aoDuplicar, aoExcluir, 
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted"><Categoria cat={cat} /><span>Prioridade {PRIORIDADES[m.prioridade].toLowerCase()}</span><span>{quando}</span></p>
           <h3 className="mt-2 break-words text-2xl font-bold leading-tight">{m.titulo}</h3>
           {m.porque && <p className="mt-2 whitespace-pre-line break-words text-muted">{m.porque}</p>}
-          <div className="mt-5 flex items-end justify-between"><span className={cx("text-sm font-semibold", st === "atrasada" ? "text-danger" : "text-muted")}>{STATUS[st]}</span><span className="text-3xl font-bold tabular-nums">{pct}%</span></div>
+          <div className="mt-5 flex items-end justify-between"><span className={cx("text-sm font-semibold", st === "atrasada" ? "text-danger" : "text-muted")}>{STATUS[st]}</span><span className="text-3xl font-bold tabular-nums">{m.biblia ? (Math.floor((m.atual / m.alvo) * 1000) / 10).toLocaleString("pt-BR") : pct}%</span></div>
           <Barra pct={pct} rotulo="Andamento da meta" className="mt-2 h-3" />
-          {m.habito ? <div className="mt-4"><MaisUm m={m} mudar={mudar} /></div> : m.avanco && <p className="mt-2 text-sm text-muted">Último avanço em {dataBR(m.avanco)}</p>}
+          {m.biblia ? <p className="mt-2 flex flex-wrap items-center justify-between gap-x-3 text-sm text-muted"><span className="tabular-nums">{comUnidade(m.atual, m.unidade)} de {comUnidade(m.alvo, "")}</span><span className="flex items-center gap-1.5"><Flame size={16} aria-hidden className="text-[var(--c)]" />{textoHabito(m)}</span></p> : m.habito ? <div className="mt-4"><MaisUm m={m} mudar={mudar} /></div> : m.avanco && <p className="mt-2 text-sm text-muted">Último avanço em {dataBR(m.avanco)}</p>}
         </div>
 
-        {m.tipo === "numerica" ? (
+        {m.biblia ? <LeituraBiblia m={m} mudar={mudar} /> : m.tipo === "numerica" ? (
           <section>
             <h4 className="font-bold">Andamento</h4>
             <p className="mt-1 tabular-nums"><b>{comUnidade(m.atual, m.unidade)}</b> <span className="text-muted">de {comUnidade(m.alvo, m.unidade)}</span></p>

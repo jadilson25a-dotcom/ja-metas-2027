@@ -72,6 +72,7 @@ export function FormMeta({ meta, categorias, aoSalvar, aoFechar, inerte }) {
           </Campo>
         </div>
 
+        {!f.biblia && <>
         <div><span className="mb-1.5 block text-sm font-semibold">Como acompanhar</span>
           <Segmentos rotulo="Como acompanhar" valor={f.tipo} aoMudar={(v) => por({ tipo: v })} opcoes={[["checklist", "Marcos", ListChecks], ["numerica", "Número", Hash]]} /></div>
 
@@ -107,6 +108,7 @@ export function FormMeta({ meta, categorias, aoSalvar, aoFechar, inerte }) {
               <datalist id="unidades">{["R$", "km", "livros", "horas", "aulas", "kg"].map((u) => <option key={u} value={u} />)}</datalist></Campo>
           </div>
         )}
+        </>}
       </form>
     </Janela>
   );

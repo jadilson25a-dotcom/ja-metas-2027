@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Target, NotebookPen, Settings, Plus, Moon, Sun, CircleCheck, ChartColumn, Copy, Download, FileText, MonitorSmartphone, Share2 } from "lucide-react";
-import { ANO, FILTRO_VAZIO, dataBR, fimDoTrimestre, hojeISO, juntar, relatorio, metaVazia, novoId, progresso, trimestreDe } from "./dados.js";
+import { ANO, FILTRO_VAZIO, dataBR, fimDoTrimestre, hojeISO, juntar, relatorio, metaBiblia, metaVazia, novoId, progresso, trimestreDe } from "./dados.js";
 import { StorageService } from "./StorageService.js";
 import { baixar, compartilhar, copiar, podeCompartilhar, prepararPWA } from "./plataforma.js";
 import { Analytics } from "./Analytics.jsx";
@@ -56,7 +56,7 @@ function App({ inicial }) {
   const conferir = useCallback((p) => p.catch(() => toast("Não foi possível salvar. Exporte um backup agora.")), [toast]);
   useEffect(() => { conferir(StorageService.saveGoals({ metas: estado.metas, categorias: estado.categorias })); }, [estado.metas, estado.categorias, conferir]);
   useEffect(() => { conferir(StorageService.saveReviews(estado.revisoes)); }, [estado.revisoes, conferir]);
-  useEffect(() => { conferir(StorageService.saveSettings({ tema: estado.tema, nome: estado.nome })); }, [estado.tema, estado.nome, conferir]);
+  useEffect(() => { conferir(StorageService.saveSettings({ tema: estado.tema, nome: estado.nome, semBiblia: estado.semBiblia })); }, [estado.tema, estado.nome, estado.semBiblia, conferir]);
   useEffect(() => prepararPWA((fn) => setInstalar(() => fn)), []);
   useEffect(() => {
     document.documentElement.dataset.tema = estado.tema;
@@ -86,7 +86,7 @@ function App({ inicial }) {
     toast(existe ? "Meta atualizada" : "Meta criada");
   }
   function duplicar(m) {
-    const c = { ...m, id: novoId(), titulo: `${m.titulo.slice(0, 112)} (cópia)`, criada: Date.now(), feita: false, atual: 0, exemplo: false, notas: [], avanco: "", registros: [], marcos: m.marcos.map((x) => ({ ...x, id: novoId(), feito: false })) };
+    const c = { ...m, id: novoId(), titulo: `${m.titulo.slice(0, 112)} (cópia)`, criada: Date.now(), feita: false, atual: 0, exemplo: false, notas: [], avanco: "", registros: [], ...(m.biblia ? { biblia: {} } : {}), marcos: m.marcos.map((x) => ({ ...x, id: novoId(), feito: false })) };
     atualizar((s) => ({ ...s, metas: [...s.metas, c] })); setDetalhe(c.id); toast("Cópia criada, com o progresso zerado");
   }
   function excluir(m) {
@@ -101,6 +101,14 @@ function App({ inicial }) {
     const ex = estado.metas.filter((m) => m.exemplo);
     atualizar((s) => ({ ...s, metas: s.metas.filter((m) => !m.exemplo) }));
     toast("Exemplos removidos", () => atualizar((s) => ({ ...s, metas: [...s.metas, ...ex] })));
+  }
+  function criarBiblia() {
+    const fe = estado.categorias.find((c) => c.id === "fe" || c.nome.toLowerCase() === "fé"), cat = fe || { id: "fe", nome: "Fé", cor: "azul" }, m = metaBiblia(cat.id);
+    atualizar((s) => ({ ...s, categorias: fe ? s.categorias : [...s.categorias, cat], metas: [...s.metas, m] }));
+    setFiltro(FILTRO_VAZIO); setAba("metas"); setDetalhe(m.id); toast("Meta criada");
+  }
+  function dispensarBiblia() {
+    atualizar((s) => ({ ...s, semBiblia: true })); toast("Você pode começar depois, em Ajustes", () => atualizar((s) => ({ ...s, semBiblia: false })));
   }
   const apagarTudo = () => setConf({ titulo: "Apagar tudo?", texto: "Todas as metas e revisões deste aparelho serão apagadas. Só um backup exportado traz de volta.", acoes: [["Apagar tudo", () => { atualizar((s) => ({ ...s, metas: [], revisoes: [] })); setRascunho(null); toast("Tudo apagado"); }, "perigo"]] });
   const importar = (d) => {
@@ -159,10 +167,10 @@ function App({ inicial }) {
               <div className="flex">{instalar && <BotaoIcone Icone={MonitorSmartphone} rotulo="Instalar app" onClick={instalar} className="md:hidden" />}
               <BotaoIcone Icone={FileText} rotulo="Exportar relatório" onClick={abrirRelatorio} />
               <BotaoIcone Icone={escuro ? Sun : Moon} rotulo={escuro ? "Usar tema claro" : "Usar tema escuro"} onClick={() => atualizar((s) => ({ ...s, tema: escuro ? "claro" : "escuro" }))} /></div></header>
-            {aba === "metas" && <Painel {...{ estado, catDe, filtro, setFiltro, visao, setVisao, mudar, mover, nova, limparExemplos }} abrir={setDetalhe} />}
+            {aba === "metas" && <Painel {...{ estado, catDe, filtro, setFiltro, visao, setVisao, mudar, mover, nova, limparExemplos, criarBiblia, dispensarBiblia }} abrir={setDetalhe} />}
             {aba === "analytics" && <Analytics estado={estado} />}
             {aba === "revisao" && <Revisao {...{ estado, atualizar, toast, rascunho, setRascunho }} />}
-            {aba === "ajustes" && <Ajustes {...{ estado, atualizar, toast, limparExemplos, apagarTudo, abrirRelatorio, instalar }} confirmar={setConf} aoImportar={importar} />}
+            {aba === "ajustes" && <Ajustes {...{ estado, atualizar, toast, limparExemplos, apagarTudo, abrirRelatorio, instalar, criarBiblia }} confirmar={setConf} aoImportar={importar} />}
           </div>
         </main>
         <nav aria-label="Principal" className="flex items-center border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] md:hidden">

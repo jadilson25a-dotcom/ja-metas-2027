@@ -20,7 +20,7 @@ export function criarLocal() {
     saveGoals: ({ metas, categorias }) => gravar({ metas, categorias }),
     loadReviews: async () => doc?.revisoes || [],
     saveReviews: (revisoes) => gravar({ revisoes }),
-    loadSettings: async () => ({ tema: doc?.tema, nome: doc?.nome }),
-    saveSettings: ({ tema, nome }) => gravar({ tema, nome }),
+    loadSettings: async () => ({ tema: doc?.tema, nome: doc?.nome, semBiblia: doc?.semBiblia }),
+    saveSettings: ({ tema, nome, semBiblia }) => gravar({ tema, nome, semBiblia }),
   };
 }

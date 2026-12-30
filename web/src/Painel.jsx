@@ -1,7 +1,7 @@
 // Tela principal: resumo, linha do ano, filtros, cards e roadmap.
 import React, { useEffect, useState } from "react";
-import { Search, SlidersHorizontal, LayoutGrid, Columns3, ChevronLeft, ChevronRight, X, Plus } from "lucide-react";
-import { ANO, FILTRO_VAZIO, MESES, PRIORIDADES, STATUS, TRIMESTRES, comUnidade, dataBR, filtrar, hojeISO, ordenar, posNoAno, progresso, resumo, saudacao, situacaoDoAno, status } from "./dados.js";
+import { Search, SlidersHorizontal, LayoutGrid, Columns3, BookOpen, Flame, ChevronLeft, ChevronRight, X, Plus } from "lucide-react";
+import { ANO, FILTRO_VAZIO, MESES, PRIORIDADES, STATUS, TRIMESTRES, comUnidade, dataBR, filtrar, hojeISO, ordenar, posNoAno, progresso, resumo, saudacao, situacaoDoAno, status, textoHabito } from "./dados.js";
 import { Barra, Botao, BotaoIcone, Categoria, Segmentos, campo, cx } from "./ui.jsx";
 import { Marco, MaisUm } from "./Detalhe.jsx";
 
@@ -98,7 +98,8 @@ function Card({ m, cat, abrir, mudar }) {
       </button>
       <div className="px-4 pb-4"><Barra pct={pct} rotulo={`Andamento: ${m.titulo}`} />
         {m.tipo === "checklist" && prox && <div className="-mb-2 mt-2"><Marco pequeno x={prox} aoMarcar={() => mudar(m.id, (a) => ({ ...a, marcos: a.marcos.map((y) => (y.id === prox.id ? { ...y, feito: true } : y)) }), "Marco concluído", true)} /></div>}
-        {m.habito && pct < 100 && <div className="mt-3"><MaisUm m={m} mudar={mudar} /></div>}
+        {m.biblia && <div className="mt-3 flex items-center justify-between gap-2"><span className="flex min-w-0 items-center gap-1.5 text-sm text-muted"><Flame size={16} aria-hidden className="shrink-0 text-[var(--c)]" />{textoHabito(m)}</span><Botao Icone={BookOpen} className="shrink-0 px-3" onClick={() => abrir(m.id)}>Leitura do dia</Botao></div>}
+        {m.habito && !m.biblia && pct < 100 && <div className="mt-3"><MaisUm m={m} mudar={mudar} /></div>}
       </div>
     </article>
   );
@@ -136,7 +137,7 @@ function Roadmap({ metas, catDe, abrir, mover, nova, filtrando }) {
   );
 }
 
-export function Painel({ estado, catDe, filtro, setFiltro, visao, setVisao, abrir, mudar, mover, nova, limparExemplos }) {
+export function Painel({ estado, catDe, filtro, setFiltro, visao, setVisao, abrir, mudar, mover, nova, limparExemplos, criarBiblia, dispensarBiblia }) {
   const { metas, categorias } = estado, visiveis = ordenar(filtrar(metas, filtro));
   const filtrando = Object.values(filtro).some((v) => v !== "");
   return (
@@ -145,6 +146,7 @@ export function Painel({ estado, catDe, filtro, setFiltro, visao, setVisao, abri
       <Resumo {...{ metas, filtro, setFiltro }} />
       <LinhaDoAno metas={metas} catDe={catDe} />
       {metas.some((m) => m.exemplo) && <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line py-2 pl-4 pr-2 text-sm"><span className="text-muted">Há metas de exemplo na lista.</span><Botao onClick={limparExemplos}>Limpar exemplos</Botao></div>}
+      {!estado.semBiblia && !metas.some((m) => m.biblia) && <section className="cat-azul rounded-2xl border border-line bg-surface p-4"><h2 className="flex items-center gap-2 text-lg font-bold"><BookOpen size={20} aria-hidden className="shrink-0 text-[var(--c)]" />Ler a Bíblia em {ANO}</h2><p className="mt-1 text-sm text-muted">Do Gênesis ao Apocalipse em 365 dias. O app mostra a leitura do dia e você marca cada versículo.</p><div className="mt-3 flex gap-2"><Botao tipo="pri" onClick={criarBiblia}>Começar</Botao><Botao tipo="leve" onClick={dispensarBiblia}>Agora não</Botao></div></section>}
       <Segmentos rotulo="Visualização" valor={visao} aoMudar={setVisao} className="md:max-w-xs" opcoes={[["cards", "Cards", LayoutGrid], ["roadmap", "Roadmap", Columns3]]} />
       <Filtros {...{ filtro, setFiltro, categorias }} />
       {visao === "roadmap" && metas.length ? <Roadmap {...{ metas: visiveis, catDe, abrir, mover, nova, filtrando }} />

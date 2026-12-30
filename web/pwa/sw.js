@@ -1,6 +1,6 @@
 // Service Worker: guarda o app no aparelho para abrir sem internet.
 // Ao publicar uma versão nova, mude o número abaixo.
-const CACHE = "metas2027-v2.6.0";
+const CACHE = "metas2027-v2.7.0";
 const ARQUIVOS = ["./", "index.html", "manifest.json", "icone-192.png", "icone-512.png"];
 
 self.addEventListener("install", (e) => {

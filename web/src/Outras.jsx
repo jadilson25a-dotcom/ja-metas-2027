@@ -51,7 +51,7 @@ export function Revisao({ estado, atualizar, toast, rascunho, setRascunho }) {
   );
 }
 
-export function Ajustes({ estado, atualizar, toast, confirmar, aoImportar, limparExemplos, apagarTudo, abrirRelatorio, instalar }) {
+export function Ajustes({ estado, atualizar, toast, confirmar, aoImportar, limparExemplos, apagarTudo, abrirRelatorio, instalar, criarBiblia }) {
   const arq = useRef(null), [nova, setNova] = useState("");
   async function salvarBackup() {
     try { if (await baixar(`ja-metas-2027-backup-${hojeISO()}.json`, JSON.stringify({ app: "metas2027", ...estado, salvoEm: Date.now() }, null, 2), "application/json")) toast("Backup exportado"); }
@@ -83,6 +83,7 @@ export function Ajustes({ estado, atualizar, toast, confirmar, aoImportar, limpa
         <section className={caixa}><Campo rotulo="Seu nome" dica="Aparece no topo do app e no relatório."><input id="nome" className={campo} maxLength={40} autoComplete="name" placeholder="Digite seu nome" value={estado.nome} onChange={(e) => atualizar((s) => ({ ...s, nome: e.target.value }))} /></Campo></section>
         <section className={caixa}><h2 className="mb-3 text-xl font-bold">Aparência</h2>
           <Segmentos rotulo="Tema" valor={estado.tema} aoMudar={(tema) => atualizar((s) => ({ ...s, tema }))} opcoes={[["escuro", "Escuro", Moon], ["claro", "Claro", Sun]]} /></section>
+        {!estado.metas.some((m) => m.biblia) && <section className={caixa}><h2 className="text-xl font-bold">Leitura da Bíblia</h2><p className="mb-4 mt-1 text-sm text-muted">Do Gênesis ao Apocalipse em 365 dias, marcando cada versículo.</p><Botao onClick={criarBiblia}>Começar</Botao></section>}
         <section className={caixa}><h2 className="text-xl font-bold">Backup</h2><p className="mb-4 mt-1 text-sm text-muted">Os dados ficam só neste aparelho. Exporte de vez em quando e guarde o arquivo no Drive ou no e-mail.</p>
           <div className="grid gap-2 sm:grid-cols-2"><Botao tipo="pri" Icone={Download} onClick={salvarBackup}>Exportar backup</Botao><Botao Icone={Upload} onClick={() => arq.current.click()}>Importar backup</Botao></div>
           <input ref={arq} type="file" accept=".json,application/json" onChange={lerArquivo} className="hidden" aria-label="Arquivo de backup" /></section>
