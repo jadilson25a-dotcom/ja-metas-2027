@@ -1,7 +1,7 @@
 // Tela principal: resumo, linha do ano, filtros, cards e roadmap.
 import React, { useEffect, useState } from "react";
 import { Search, SlidersHorizontal, LayoutGrid, Columns3, BookOpen, Flame, ChevronLeft, ChevronRight, X, Plus } from "lucide-react";
-import { ANO, FILTRO_VAZIO, MESES, PRIORIDADES, STATUS, TRIMESTRES, comUnidade, dataBR, filtrar, hojeISO, ordenar, posNoAno, progresso, resumo, saudacao, situacaoDoAno, status, textoHabito } from "./dados.js";
+import { ANO, FILTRO_VAZIO, LEMA, MESES, PRIORIDADES, STATUS, TRIMESTRES, comUnidade, dataBR, filtrar, hojeISO, ordenar, posNoAno, progresso, resumo, saudacao, situacaoDoAno, status, textoHabito } from "./dados.js";
 import { Barra, Botao, BotaoIcone, Categoria, Segmentos, campo, cx } from "./ui.jsx";
 import { Marco, MaisUm } from "./Detalhe.jsx";
 
@@ -20,6 +20,14 @@ function Resumo({ metas, filtro, setFiltro }) {
     </div>
   );
 }
+
+const Lema = () => (
+  <section aria-label={`Lema do ano ${ANO}`} className="cat-ambar rounded-2xl border border-[var(--c)]/50 bg-surface p-4 sm:p-5">
+    <h2 className="text-sm font-bold text-[var(--c)]">Lema do ano {ANO}</h2>
+    <blockquote className="mt-2 text-lg font-semibold leading-snug">“{LEMA.texto}”</blockquote>
+    <p className="mt-2 text-sm text-muted">{LEMA.ref}</p>
+  </section>
+);
 
 function Saudacao({ metas, nome }) {
   const [, atualiza] = useState(0);
@@ -143,6 +151,7 @@ export function Painel({ estado, catDe, filtro, setFiltro, visao, setVisao, abri
   return (
     <div className="space-y-5">
       <Saudacao metas={metas} nome={estado.nome} />
+      <Lema />
       <Resumo {...{ metas, filtro, setFiltro }} />
       <LinhaDoAno metas={metas} catDe={catDe} />
       {metas.some((m) => m.exemplo) && <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line py-2 pl-4 pr-2 text-sm"><span className="text-muted">Há metas de exemplo na lista.</span><Botao onClick={limparExemplos}>Limpar exemplos</Botao></div>}

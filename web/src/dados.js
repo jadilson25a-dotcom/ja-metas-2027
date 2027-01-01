@@ -3,7 +3,9 @@ import { TOTAL_VERSOS, limparLeitura, totalLido } from "./biblia.js";
 export const ANO = 2027;
 export const VERSAO = 2;
 export const AUTOR = "Jadilson Alves";
-export const VERSAO_APP = "2.7";
+export const VERSAO_APP = "2.8";
+/** Lema do ano da Igreja Cristã Maranata, mostrado acima das metas. */
+export const LEMA = { texto: "Portanto, meus amados irmãos, sede firmes e constantes, sempre abundantes na obra do Senhor, sabendo que o vosso trabalho não é vão no Senhor.", ref: "1 Coríntios 15:58" };
 export const PRIORIDADES = { alta: "Alta", media: "Média", baixa: "Baixa" };
 export const STATUS = { nova: "Não iniciada", andamento: "Em andamento", concluida: "Concluída", atrasada: "Atrasada" };
 export const TRIMESTRES = { 1: "Jan a mar", 2: "Abr a jun", 3: "Jul a set", 4: "Out a dez" };
